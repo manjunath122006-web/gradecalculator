@@ -53,7 +53,7 @@ pipeline {
                 echo 'Validating SonarQube token'
                 withCredentials([
                     string(
-                        credentialsId: 'sonarqube-token',
+                        credentialsId: 'FINALLLL',
                         variable: 'SONAR_TOKEN'
                     )
                 ]) {
@@ -69,13 +69,20 @@ pipeline {
             steps {
                 echo 'Starting SonarQube static code analysis'
                 withSonarQubeEnv('SonarQube-Local') {
-                    bat '''
-                        mvn sonar:sonar ^
-                        -Dsonar.host.url=%SONAR_HOST_URL% ^
-                        -Dsonar.projectKey=%SONAR_PROJECT_KEY% ^
-                        -Dsonar.projectName="%SONAR_PROJECT_NAME%" ^
-                        -Dsonar.token=%SONAR_AUTH_TOKEN%
-                    '''
+                    withCredentials([
+                        string(
+                            credentialsId: 'FINALLLL',
+                            variable: 'SONAR_TOKEN'
+                        )
+                    ]) {
+                        bat '''
+                            mvn sonar:sonar ^
+                            -Dsonar.host.url=%SONAR_HOST_URL% ^
+                            -Dsonar.projectKey=%SONAR_PROJECT_KEY% ^
+                            -Dsonar.projectName="%SONAR_PROJECT_NAME%" ^
+                            -Dsonar.token=%SONAR_TOKEN%
+                        '''
+                    }
                 }
             }
         }
