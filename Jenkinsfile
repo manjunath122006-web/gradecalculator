@@ -8,8 +8,8 @@ pipeline {
 
     environment {
         SONAR_HOST_URL = 'http://localhost:9000'
-        SONAR_PROJECT_KEY = 'simple-calculator'
-        SONAR_PROJECT_NAME = 'Simple Calculator'
+        SONAR_PROJECT_KEY = 'simple-calculator1'
+        SONAR_PROJECT_NAME = 'simple calculator1'
     }
 
     stages {
