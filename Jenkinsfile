@@ -1,39 +1,42 @@
-
 pipeline {
     agent any
 
     tools {
-        jdk 'JDK25'
+        jdk 'JDK 25'
         maven 'Maven-3.10'
     }
 
     environment {
         SONAR_HOST_URL = 'http://localhost:9000'
-        SONAR_PROJECT_KEY = 'maven-github-demo'
+        SONAR_PROJECT_KEY = 'simple-calculator'
+        SONAR_PROJECT_NAME = 'Simple Calculator'
     }
 
     stages {
-
-        stage('GitHub Checkout') {
+        stage('SCM Synchronization') {
             steps {
-                echo 'Checking out Grade Calculator repository'
-
+                echo 'Fetching Simple Calculator source code from GitHub'
                 checkout scm
+            }
+        }
+
+        stage('Static Verification') {
+            steps {
+                echo 'Validating Maven project'
+                bat 'mvn validate'
             }
         }
 
         stage('Maven Build') {
             steps {
-                echo 'Building Grade Calculator project'
-
+                echo 'Building Simple Calculator'
                 bat 'mvn clean compile'
             }
         }
 
         stage('Unit Testing') {
             steps {
-                echo 'Running unit tests'
-
+                echo 'Running JUnit tests'
                 bat 'mvn test'
             }
         }
@@ -41,22 +44,22 @@ pipeline {
         stage('Maven Package') {
             steps {
                 echo 'Creating JAR package'
-
-                bat 'mvn package'
+                bat 'mvn package -DskipTests'
             }
         }
 
         stage('SonarQube Authentication') {
             steps {
+                echo 'Validating SonarQube token'
                 withCredentials([
                     string(
-                        credentialsId: 'sonar-token',
+                        credentialsId: 'sonarqube-token',
                         variable: 'SONAR_TOKEN'
                     )
                 ]) {
                     bat '''
                         curl.exe -sS -u "%SONAR_TOKEN%:" ^
-                        http://localhost:9000/api/authentication/validate
+                        %SONAR_HOST_URL%/api/authentication/validate
                     '''
                 }
             }
@@ -64,17 +67,13 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'sonar-token',
-                        variable: 'SONAR_TOKEN'
-                    )
-                ]) {
+                echo 'Starting SonarQube static code analysis'
+                withSonarQubeEnv('SonarQube-Local') {
                     bat '''
                         mvn sonar:sonar ^
                         -Dsonar.host.url=%SONAR_HOST_URL% ^
                         -Dsonar.projectKey=%SONAR_PROJECT_KEY% ^
-                        -Dsonar.token=%SONAR_TOKEN%
+                        -Dsonar.projectName="%SONAR_PROJECT_NAME%"
                     '''
                 }
             }
@@ -82,8 +81,7 @@ pipeline {
 
         stage('Archive JAR') {
             steps {
-                echo 'Archiving generated JAR file'
-
+                echo 'Archiving generated JAR artifact'
                 archiveArtifacts(
                     artifacts: 'target/*.jar',
                     fingerprint: true
@@ -95,17 +93,17 @@ pipeline {
     post {
         always {
             junit(
-                testResults: 'target/surefire-reports/*.xml',
+                testResults: '**/target/surefire-reports/*.xml',
                 allowEmptyResults: true
             )
         }
 
         success {
-            echo 'SUCCESS: Grade Calculator CI pipeline completed!'
+            echo 'SUCCESS: Build, tests, and SonarQube analysis completed!'
         }
 
         failure {
-            echo 'FAILED: Check Jenkins Console Output.'
+            echo 'FAILED: Pipeline failed. Check Jenkins Console Output.'
         }
 
         cleanup {
