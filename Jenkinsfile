@@ -53,7 +53,7 @@ pipeline {
                 echo 'Validating SonarQube token'
                 withCredentials([
                     string(
-                        credentialsId: 'FINALLLL',
+                        credentialsId: 'FINAL',
                         variable: 'SONAR_TOKEN'
                     )
                 ]) {
@@ -71,7 +71,7 @@ pipeline {
                 withSonarQubeEnv('SonarQube-Local') {
                     withCredentials([
                         string(
-                            credentialsId: 'FINALLLL',
+                            credentialsId: 'FINAL',
                             variable: 'SONAR_TOKEN'
                         )
                     ]) {
