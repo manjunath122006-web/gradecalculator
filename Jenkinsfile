@@ -15,7 +15,7 @@ pipeline {
     stages {
         stage('SCM Synchronization') {
             steps {
-                echo 'Fetching Simple Calculator source code from GitHub'
+                echo 'Fetching source code from GitHub'
                 checkout scm
             }
         }
@@ -29,7 +29,7 @@ pipeline {
 
         stage('Maven Build') {
             steps {
-                echo 'Building Simple Calculator'
+                echo 'Building Maven project'
                 bat 'mvn clean compile'
             }
         }
@@ -73,7 +73,8 @@ pipeline {
                         mvn sonar:sonar ^
                         -Dsonar.host.url=%SONAR_HOST_URL% ^
                         -Dsonar.projectKey=%SONAR_PROJECT_KEY% ^
-                        -Dsonar.projectName="%SONAR_PROJECT_NAME%"
+                        -Dsonar.projectName="%SONAR_PROJECT_NAME%" ^
+                        -Dsonar.token=%SONAR_AUTH_TOKEN%
                     '''
                 }
             }
